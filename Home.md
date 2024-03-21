@@ -1,8 +1,7 @@
 # 准备工作
-如果你还没有部署Sakura翻译模型和XUnity.AutoTranslator插件，可以查看以下教程：
+如果你还没有部署Sakura翻译模型和MTOOL，可以查看以下教程：
  - [Sakura翻译模型wiki](https://github.com/SakuraLLM/Sakura-13B-Galgame/wiki)  
-
-如果你还没有安装mtool，请参考[MTOOL](https://afdian.net/a/AdventCirno)
+ - [MTOOL](https://afdian.net/a/AdventCirno)
 
 # RPGMaker_LLM_Translator使用教程
 
