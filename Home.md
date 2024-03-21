@@ -3,3 +3,5 @@
  - [Sakura翻译模型wiki](https://github.com/SakuraLLM/Sakura-13B-Galgame/wiki)  
 
 如果你还没有安装mtool，请参考[MTOOL](https://afdian.net/a/AdventCirno)
+
+现在你可以开始[部署](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/%E9%83%A8%E7%BD%B2%E6%B5%81%E7%A8%8B)
