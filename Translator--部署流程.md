@@ -13,3 +13,5 @@ TARGET_URL = "http://127.0.0.1:8848/v1/chat/completions"  # 转发的目标URL
 ![image](https://github.com/user-attachments/assets/8d22f33a-25e8-4623-abf6-9604c41bdb88)
 
 然后便可以开始翻译了
+## 翻译效果
+![image](https://github.com/user-attachments/assets/c5b59a99-81a3-4c8f-9a32-b517939b0a8c)
