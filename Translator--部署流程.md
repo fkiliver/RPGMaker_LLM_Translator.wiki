@@ -1,3 +1,8 @@
+## 启动Sakura服务
+此处以使用[Sakura 启动器 GUI](https://books.fishhawk.top/forum/656d60530286f15e3384fcf8)本地部署为例  
+确保Sakura服务器成功启动并监听http://0.0.0.0:8848/v1/chat/completions(端口自行根据情况修改)
+![image](https://github.com/user-attachments/assets/4c1c5559-b9d5-4b7c-ba80-9ff4ea08ac01)  
+## 启动翻译代理  
 在Sakura模型启动后，修改proxy.py的TARGET_URL为Sakura地址  
 `
 TARGET_URL = "http://127.0.0.1:8848/v1/chat/completions"  # 转发的目标URL
