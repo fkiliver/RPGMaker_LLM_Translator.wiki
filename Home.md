@@ -10,3 +10,6 @@
 
 如果你使用Translator++进行翻译：
 请参考[Translator++部署流程](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/Translator--%E9%83%A8%E7%BD%B2%E6%B5%81%E7%A8%8B)
+
+对于有一定基础的用户，这里还有一个可以优化翻译效果的进阶文档：
+请参考[Translator++最佳实践](https://github.com/fkiliver/RPGMaker_LLM_Translator/blob/main/Translator++BestPractice.md)
