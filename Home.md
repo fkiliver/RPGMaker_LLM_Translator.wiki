@@ -8,8 +8,7 @@
 如果你使用MTool进行翻译：
 请参考[MTool部署流程](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/MTool%E9%83%A8%E7%BD%B2%E6%B5%81%E7%A8%8B)
 
-如果你使用Translator++进行翻译：
-请参考[Translator++部署流程](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/Translator--%E9%83%A8%E7%BD%B2%E6%B5%81%E7%A8%8B)
+如果你使用Translator++进行翻译（有一定上手门槛）：
+请参考[Translator++部署流程（已过时）](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/Translator--%E9%83%A8%E7%BD%B2%E6%B5%81%E7%A8%8B)
 
-对于有一定基础的用户，这里还有一个可以优化翻译效果的进阶文档：
-请参考[Translator++最佳实践](https://github.com/fkiliver/RPGMaker_LLM_Translator/blob/main/Translator++BestPractice.md)
+请参考[Translator++工作流（最新）](https://github.com/fkiliver/RPGMaker_LLM_Translator/blob/main/Translator++/README.md)
