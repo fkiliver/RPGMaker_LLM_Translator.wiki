@@ -1,17 +1,61 @@
-## 启动Sakura服务
-此处以使用[Sakura 启动器 GUI](https://books.fishhawk.top/forum/656d60530286f15e3384fcf8)本地部署为例  
-确保Sakura服务器成功启动并监听http://0.0.0.0:8848/v1/chat/completions(端口自行根据情况修改)
-![image](https://github.com/user-attachments/assets/4c1c5559-b9d5-4b7c-ba80-9ff4ea08ac01)  
-## 启动翻译代理  
-在Sakura模型启动后，修改proxy.py的TARGET_URL为Sakura地址  
-`
-TARGET_URL = "http://127.0.0.1:8848/v1/chat/completions"  # 转发的目标URL
-`
-在Translator++上安装ChatGPT插件
-![image](https://github.com/user-attachments/assets/b77fc7e6-cb04-4efc-8488-203ac74224ac)
-导入Translator++目录下的form.jsv，修改Target URL为proxy.py监听的端口
-![image](https://github.com/user-attachments/assets/8d22f33a-25e8-4623-abf6-9604c41bdb88)
+用 [Translator++](https://dreamsavior.net/) 提取和回注游戏文本，用工作台启动本地服务，处理批量翻译、术语、换行和控制符。若手上已有 `ManualTransFile.json`，可以直接用 [MTool 翻译工作台](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/MTool部署流程)。
 
-然后便可以开始翻译了
-## 翻译效果
-![image](https://github.com/user-attachments/assets/c5b59a99-81a3-4c8f-9a32-b517939b0a8c)
+**从旧版升级**　v0.5.0 已可在工作台启动服务。请停用旧的 `proxy.py`，跳过旧教程中导入 `form.jsv` 的步骤，按下面的表格重新填写插件地址和消息模板。
+
+## 1. 启动模型和工作台
+
+1. 准备好 Translator++ 工程并备份，另行启动兼容 Chat Completions 的模型服务。模型、Translator++ 和 ChatGPT 插件需自行准备。
+2. Windows 64 位用户双击 [翻译工作台 v0.5.0](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.5.0/RPGMaker-Workbench-v0.5.0-win-x64.exe)，无需安装 Python。保留启动窗口，在浏览器中打开 `http://127.0.0.1:1510/`。
+3. 点 **模型设置**，填入上游服务地址和实际模型 ID，选择对应提示词模板。例如本机服务使用 `http://127.0.0.1:8080/v1/chat/completions`，模型别名为 `galtransl`，模板选 **GalTransl v4**。点 **应用设置**。如有术语表，在启动服务前导入。
+4. 点 **试译 → 开始试译**，确认模型能返回中文。这一步仅检查上游。再切换到 **Translator++**，点 **启动服务**。等页面显示 **服务运行中**，点 **复制地址**。
+
+| 地址 | 在哪里使用 |
+| --- | --- |
+| `http://127.0.0.1:1510/` | 浏览器中的工作台 |
+| `http://127.0.0.1:1500/v1/chat/completions` | Translator++ 插件的 Target URL |
+| `http://127.0.0.1:8080/v1/chat/completions` | 工作台的上游服务地址示例，按实际模型填写 |
+
+修改模型设置或术语后，请在工作台点 **停止服务** 再点 **启动服务**。退出工作台进程也会停止它启动的服务。若已单独运行 `api.py`，请勿在同一端口重复启动。
+
+## 2. 配置 ChatGPT 插件
+
+在 Translator++ 的插件管理中安装并启用 **ChatGPT for Translator++**。
+
+![启用 ChatGPT for Translator++ 插件](https://github.com/user-attachments/assets/b77fc7e6-cb04-4efc-8488-203ac74224ac)
+
+在 **Translator & Language → OpenAI ChatGPT** 中核对以下三项。
+
+| 字段 | 填写内容 |
+| --- | --- |
+| Target URL | `http://127.0.0.1:1500/v1/chat/completions` |
+| System Message Template | 清空所有内容 |
+| Body Message Template | 只填 `${SOURCE_TEXT}`，不要加引号或提示词 |
+
+![Body Message Template 中只填原文变量](https://raw.githubusercontent.com/fkiliver/RPGMaker_LLM_Translator/v0.5.0/Translator%2B%2B/pic/2.png)
+
+## 3. 先试一小批
+
+1. 在 Translator++ 选几行普通对白，再选一行带换行或 `\C[1]` 的台词。把 **Max row per concurrent requests** 先设为较小值，执行一次翻译。工作台中的 **每批句数** 只影响 MTool。
+2. 对照原文逐行确认译文位置、换行和控制符。确认插件能正常返回结果后，再扩大批量。
+3. 若连接失败，在浏览器打开 `http://127.0.0.1:1500/health`。返回 `"status":"ok"` 表示本地服务正在运行。这个检查不会调用模型，还需通过插件完成试译。
+
+| 现象 | 先检查 |
+| --- | --- |
+| 工作台能试译，插件连不上 | 确认服务已启动，Target URL 使用 1500 端口并包含完整路径 |
+| HTTP 422 | 核对两项消息模板，服务要求最后一条 user 消息包含 JSON 编码的字符串数组 |
+| HTTP 502 或出现报错行号 | 检查上游模型、超时和输出上限。缩小批次，单独检查报错行的控制符与换行 |
+
+## 4. 区分对白和游戏内部路径
+
+同一句文本可能同时用作对白和脚本标识符。右键一行打开 **Row Properties**，查看 **Context**。例如 `CommonEvents/1/name` 是公共事件名称，修改前需要确认用途。
+
+![Row Properties 中查看公共事件名称的上下文路径](https://raw.githubusercontent.com/fkiliver/RPGMaker_LLM_Translator/v0.5.0/Translator%2B%2B/pic/3.png)
+
+若采用项目配套脚本，先在工程副本试跑。脚本会改写黄绿标签和逐路径译文，两个脚本中的正则排除规则需要保持一致。
+
+1. 打开[标记脚本](https://github.com/fkiliver/RPGMaker_LLM_Translator/blob/main/Translator%2B%2B/根据路径添加黄绿标签.js)，检查规则是否适合当前游戏。选中文件，右键 **With XX Selected → Run Automation → For Each Row**，运行脚本。
+2. 黄色表示所有路径都需保留原文，翻译时排除这些行。绿色表示仅部分路径需保留原文，先核对需要翻译的语境。沿用项目原工作流时，也排除 Translator++ 标记的红色和蓝色行。
+3. 完成翻译和校对后，对同一批文件运行[回填脚本](https://github.com/fkiliver/RPGMaker_LLM_Translator/blob/main/Translator%2B%2B/绿色标签添加路径翻译.js)。绿色行中命中规则的路径会使用原文，其他路径沿用行译文。
+4. 检查同文多处引用的结果，把译文回注到游戏副本。进游戏检查对白、选项、事件触发和技能说明，确认资源加载正常。
+
+[独立运行、GGUF 模式和控制符设置](https://github.com/fkiliver/RPGMaker_LLM_Translator/blob/main/Translator%2B%2B/README.md) · [v0.5.0 发布说明](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/tag/v0.5.0) · [返回 Wiki 首页](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki)

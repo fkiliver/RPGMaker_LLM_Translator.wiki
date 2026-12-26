@@ -1,100 +1,61 @@
-## 启动Sakura服务
-此处以使用[Sakura 启动器 GUI](https://books.fishhawk.top/forum/656d60530286f15e3384fcf8)本地部署为例  
-确保Sakura服务器成功启动并监听http://0.0.0.0:8848/v1/chat/completions(端口自行根据情况修改)
-![image](https://github.com/user-attachments/assets/4c1c5559-b9d5-4b7c-ba80-9ff4ea08ac01)
+用 [MTool](https://afdian.com/a/AdventCirno) 导出日文原文，在翻译工作台里校对，再把译文载回 MTool。已拿到 `ManualTransFile.json` 可从第 2 步开始。要定期保存或处理多份文件，可跳到[命令行批处理](#命令行批处理)。
 
-## 导出待翻译的文本
- - 运行MTOOl  
+## 1. 从 MTool 导出原文
 
-![image](https://github.com/fkiliver/RPGMaker_LLM_Translator/assets/48873439/9fd0fcc7-e213-4d85-95f7-741e8d4630ad)  
+1. 备份游戏和存档，打开 MTool，拖入游戏主程序（通常为 `Game.exe`），等待游戏加载。
+2. 切换到 **翻译** 页，点 **导出待翻译的原文**，在游戏目录查找 `ManualTransFile.json`。保留一份原始文件，后面用副本操作。
 
- - 将游戏主程序拖拽到MTOOL中，等待注入和加载  
+![MTool 翻译页，左上角是加载翻译文件和导出待翻译的原文](https://github.com/fkiliver/RPGMaker_LLM_Translator/assets/48873439/1c4205e7-03b3-47bf-91dd-640044d081ea)
 
-![image](https://github.com/fkiliver/RPGMaker_LLM_Translator/assets/48873439/53e5e4de-50b0-4b1e-82f6-c296e1a60022)  
+图中是旧版 MTool。这里仅用到导出和加载两个按钮，翻译引擎在工作台里选。
 
- - 进入翻译页  
+## 2. 打开工作台并试译
 
-![image](https://github.com/fkiliver/RPGMaker_LLM_Translator/assets/48873439/1c4205e7-03b3-47bf-91dd-640044d081ea)  
+Windows 64 位用户下载 [RPGMaker-Workbench-v0.5.0-win-x64.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.5.0/RPGMaker-Workbench-v0.5.0-win-x64.exe)，双击即可启动，无需安装 Python。保留启动窗口，浏览器没有自动打开时访问 `http://127.0.0.1:1510/`。其他系统可按 [README](https://github.com/fkiliver/RPGMaker_LLM_Translator#手动启动) 从源码运行。
 
- - 点击导出待翻译的原文，MTOOL将在游戏根目录下创建`ManualTransFile.json`
+![翻译工作台的 MTool 翻译页](https://raw.githubusercontent.com/fkiliver/RPGMaker_LLM_Translator/main/docs/workbench.png)
 
-## 翻译文本
-从[Releases](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases)下载`RPGMaker_LLM_Translator.exe`  
+还没准备好模型时，可以点 **打开示例**，试用搜索、编辑和导出。实际翻译需要另行启动兼容 Chat Completions 的模型服务。
 
-将`RPGMaker_LLM_Translator.exe`放置在`ManualTransFile.json`同级目录下。  
-在同目录下新建config.json文件，并写入配置文件，参考如下：  
-```
+1. 点 **模型设置**，填写上游服务地址、模型 ID 和提示词模板。以本机 GalTransl v4 为例，假设服务监听 `8080`，别名为 `galtransl`，这三项依次填 `http://127.0.0.1:8080/v1/chat/completions`、`galtransl`，并选择 **GalTransl v4**。模型 ID 使用服务实际提供的值。点 **应用设置**。
+2. 可选打开 **术语表**，粘贴 `{"魔法使い":"魔法师","綾乃":["绫乃","人名"]}`，选择 **按原文匹配** 并应用。需要下次复用时点 **导出词表**。
+3. 点 **试译**，输入 `「綾乃は魔法使いです。」`，点 **开始试译**。确认返回中文并检查人名。使用远程服务时，原文、所选术语和启用的上文都会发往该服务。
+
+## 3. 翻译、校对和加载
+
+1. 在 **MTool 翻译** 页点 **选择文件** 或 **换文件**，导入 UTF-8 编码的 `ManualTransFile.json`。文件应以原文为键，如 `{"こんにちは":"","ありがとう":"谢谢"}`。已有非空且与原文不同的译文会保留。
+2. 点 **开始翻译**。结束后查看失败条数，在 **文本预览** 中按 **待译** 筛选，核对人名、换行以及 `\C[1]` 等控制符。常见资源路径会跳过，应保留原样。
+3. 在右栏修正译文，点 **导出 JSON**。工作台会下载 `ManualTransFile.translated.json`，原文件保持不变。
+4. 回到 MTool 的 **翻译** 页，点 **加载翻译文件**，选择刚下载的 JSON。进游戏检查一段对白、菜单和技能说明。
+
+**中途暂停时先导出。** 点 **停止翻译**，等已发送的请求结束，再点 **导出 JSON**。下次导入这份文件即可继续。工作台只在内存中保留最近一次任务，手工编辑、术语和设置可能随刷新丢失。若页面提示只有部分译文，请与原件核对后再加载。
+
+## 命令行批处理
+
+命令行适合多份 JSON、CSV 或长时间任务。**它会写回任务文件。** 为每个游戏新建工作目录，放入 [main.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.5.0/main.exe)、`ManualTransFile.json` 的副本，并把以下内容另存为 UTF-8 的 `config.json`。两个 Windows EXE 均未签名，校验文件见 [v0.5.0 发布页](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/tag/v0.5.0)。
+
+```json
 {
-    "last_processed": 0,
-    "task_list": [
-        "ManualTransFile.json",
-        "File2.json"
-    ],
-    "endpoint": [
-        "http://127.0.0.1:8848/v1/chat/completions"
-    ],
-    "context_size": 5,
-    "model_type": "galtransl",
-    "model_version": "2.6",
-    "use_dict": false,
-    "dict": {},
-    "dict_mode": "Partial",
-    "save_frequency": 100,
-    "shutdown": 0,
-    "max_workers": 2
+  "task_list": ["ManualTransFile.json"],
+  "endpoint": ["http://127.0.0.1:8080/v1/chat/completions"],
+  "model": "galtransl",
+  "model_type": "galtransl",
+  "model_version": "4",
+  "max_workers": 1,
+  "batch_size": 1,
+  "save_frequency": 100
 }
 ```
-### 主要参数  
-`task_list`为待翻译文件列表。  
-`endpoint`请填入你的Sakura模型监听地址。  
-`context_size`代表翻译时携带上文数量，理论上能提高翻译连贯性，0表示关闭上下文。  
-`save_frequency`值表示自动保存间隔。  
-`shutdown`为1时表示翻译完成自动关机，默认为0。
-`max_workers`表示多线程，默认为1。理论上多线程速度快于单线程，请根据自己运行大模型的显卡配置进行调整。
 
-### 模型
-model_type和model_version，为支持的模型及对应关系
-对应关系如下表，其中`*`表示没有匹配时的默认值
-| ModelName  | ModelVersion | TranslationModel       |
-|------------|--------------|------------------------|
-| Sakura     | 0.8          | Sakura 0.8             |
-| Sakura     | 0.9          | Sakura 7B/14B/32B 0.9  |
-| Sakura     | 0.10         | Sakura 0.10            |
-| Sakura     | 1.0          | Sakura 1.0             |
-| Sakura     | *            | Sakura 1.0 (默认)      |
-| Sakura32B  | 0.10         | Sakura32B 0.10         |
-| Sakura32B  | *            | Sakura32B 0.10 (默认)  |
-| GalTransl  | 2.6          | GalTransl 2.6          |
-| GalTransl  | *            | GalTransl 2.6 (默认)   |
-| *          | *            | Sakura 1.0 (默认)      |
+在该目录打开 PowerShell，确认模型已启动、`endpoint` 和 `model` 与实际服务一致，再运行
 
-### 字典
-- `use_dict`默认为`False`，设置为`True`才会启用字典功能
-- `dict_mode`默认为`Partial`，为`Full`时传递整个字典，为`Partial`或其他时，传递当前翻译句子包含的字典部分 (开发中)
-- `dict`默认为空字符串
-#### 字典配置（Dict）
-- 必须为空或合法的Json格式，解析失败将会视为空
-- 字典格式`{"src":["dst","info"]}`，发给sakura的字典为`src->dst #info`
-- 其中`info`没有可以写成`{"src":["dst"]}`或者`{"src":"dst"}`，此时发给sakura的字典为`src->dst`
-- 示例：`{"たちばな":"橘","橘":["橘"],"あやの":["绫乃","女"],"綾乃":["绫乃","女"]}`
+```powershell
+.\main.exe
+```
 
-### 翻译
-运行`RPGMaker_LLM_Translator.exe`,根据提示操作即可  
+- 程序从**当前工作目录**读取 `config.json`。多个文件可写进 `task_list`，路径相对该目录。命令行不会读取工作台的页面设置。
+- 示例每更新 100 条保存一次，收尾时也会保存。首次写回前生成 `ManualTransFile.json.mtool.bak`，已有备份不会覆盖。翻译期间不要用其他程序改写同一文件。
+- 结束后把已更新的 `ManualTransFile.json` 载回 MTool。若有未完成项，处理报错后在同一目录重新运行。保留可能生成的 `.mtool-progress.json` 进度文件，它用于识别译文与原文相同的已处理条目。
+- 从旧版升级时补填服务实际使用的 `model`，核对模板和地址。旧的 `last_processed` 不再决定从哪里继续。更多设置见 [MTool 命令行说明](https://github.com/fkiliver/RPGMaker_LLM_Translator#mtool-命令行)。
 
-如果你无法正常运行`RPGMaker_LLM_Translator.exe`，可以选择通过命令运行：
- - 下载`RPGMaker_Translator.zip`解压到`ManualTransFile.json`同级目录
- - 在终端中执行`pip install -r requirements.txt`安装依赖库
- - 在终端中执行`python main.py`运行翻译工具
-
-![image](https://github.com/user-attachments/assets/fe744a34-f747-41d6-bc9f-9a70cb86f251)
-
-
-## 加载翻译
-
- - 点击加载翻译文件  
-
-![image](https://github.com/fkiliver/RPGMaker_LLM_Translator/assets/48873439/1c4205e7-03b3-47bf-91dd-640044d081ea)  
-
-
-
- 
+[返回 Wiki 首页](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki) · [Translator++ 部署流程](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/Translator--部署流程)
