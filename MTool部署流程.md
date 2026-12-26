@@ -11,38 +11,51 @@
 
 ## 2. 打开工作台并试译
 
-Windows 64 位用户下载 [RPGMaker-Workbench-v0.5.0-win-x64.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.5.0/RPGMaker-Workbench-v0.5.0-win-x64.exe)，双击即可启动，无需安装 Python。保留启动窗口，浏览器没有自动打开时访问 `http://127.0.0.1:1510/`。其他系统可按 [README](https://github.com/fkiliver/RPGMaker_LLM_Translator#手动启动) 从源码运行。
+Windows 64 位用户下载 [RPGMaker-Workbench-v0.6.0-win-x64.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.0/RPGMaker-Workbench-v0.6.0-win-x64.exe)，双击即可启动，无需安装 Python。保留启动窗口，浏览器没有自动打开时访问 `http://127.0.0.1:1510/`。其他系统可按 [README](https://github.com/fkiliver/RPGMaker_LLM_Translator#手动启动) 从源码运行。
 
-![翻译工作台的 MTool 翻译页](https://raw.githubusercontent.com/fkiliver/RPGMaker_LLM_Translator/main/docs/workbench.png)
+![翻译工作台的 MTool 翻译页](https://raw.githubusercontent.com/fkiliver/RPGMaker_LLM_Translator/v0.6.0/docs/workbench.png)
 
-还没准备好模型时，可以点 **打开示例**，试用搜索、编辑和导出。实际翻译需要另行启动兼容 Chat Completions 的模型服务。
+还没准备好模型时，可以点 **打开示例**，试用搜索、编辑和导出。实际翻译需要另行启动兼容 Chat Completions 或 Responses 的[模型服务](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki#模型连接与预设)。
 
 1. 点 **模型设置**，填写上游服务地址、模型 ID 和提示词模板。以本机 GalTransl v4 为例，假设服务监听 `8080`，别名为 `galtransl`，这三项依次填 `http://127.0.0.1:8080/v1/chat/completions`、`galtransl`，并选择 **GalTransl v4**。模型 ID 使用服务实际提供的值。点 **应用设置**。
-2. 可选打开 **术语表**，粘贴 `{"魔法使い":"魔法师","綾乃":["绫乃","人名"]}`，选择 **按原文匹配** 并应用。需要下次复用时点 **导出词表**。
+2. 可选打开 **术语表**，粘贴 `{"魔法使い":"魔法师","綾乃":["绫乃","人名"]}`，选择 **按原文匹配** 并应用。要固定人名，可用[锁定译名](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/剧情翻译与校对#锁定译名与选择上文)。需要下次复用时点 **导出词表**。
 3. 点 **试译**，输入 `「綾乃は魔法使いです。」`，点 **开始试译**。确认返回中文并检查人名。使用远程服务时，原文、所选术语和启用的上文都会发往该服务。
 
 ## 3. 翻译、校对和加载
 
 1. 在 **MTool 翻译** 页点 **选择文件** 或 **换文件**，导入 UTF-8 编码的 `ManualTransFile.json`。文件应以原文为键，如 `{"こんにちは":"","ありがとう":"谢谢"}`。已有非空且与原文不同的译文会保留。
-2. 点 **开始翻译**。结束后查看失败条数，在 **文本预览** 中按 **待译** 筛选，核对人名、换行以及 `\C[1]` 等控制符。常见资源路径会跳过，应保留原样。
-3. 在右栏修正译文，点 **导出 JSON**。工作台会下载 `ManualTransFile.translated.json`，原文件保持不变。
-4. 回到 MTool 的 **翻译** 页，点 **加载翻译文件**，选择刚下载的 JSON。进游戏检查一段对白、菜单和技能说明。
+2. 若游戏刚更新，先用 **复用旧译** 打开上一版译文，逐条确认候选。若需要模型联系前后对白，先在 **模型设置** 把历史条数调到 3，选择 **智能剧情**。具体示例见[剧情翻译与校对](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/剧情翻译与校对)。
+3. 点 **开始翻译**。结束后在 **文本预览** 查看 **待译** 和 **需复核**，核对人名、换行和 `\C[1]` 等控制符。可直接修改右栏，或点 **重译** 对比候选译文。常见资源路径应保留原文。
 
-**中途暂停时先导出。** 点 **停止翻译**，等已发送的请求结束，再点 **导出 JSON**。下次导入这份文件即可继续。工作台只在内存中保留最近一次任务，手工编辑、术语和设置可能随刷新丢失。若页面提示只有部分译文，请与原件核对后再加载。
+### 保存进度与回注
+
+| 操作 | 文件 | 用途 |
+| --- | --- | --- |
+| 保存进度 | `*.progress.json` | 翻译中或手工校对时均可保存。下次用工作台打开，保留未译行和已确认的同文标记 |
+| 校对报告 | `*.review.json` | 记录需复核的行及原因，供人工核对 |
+| 导出 JSON | `*.translated.json` | 生成 MTool 可加载的原译文映射，保留导入文件 |
+
+**暂停与续译。** 点 **停止翻译**，等已发出的请求完成，再点 **保存进度**。换文件、刷新或退出前也请保存。服务只在内存中保留最近的批量任务，手工修改不一定能恢复。进度文件不保存连接设置和词表，请分别备份。若只看到部分译文，请先导出副本，与完整原文核对。
+
+**回到游戏。** 核对完待译项和警告后点 **导出 JSON**，回到 MTool 的 **翻译** 页，点 **加载翻译文件**，选择 `ManualTransFile.translated.json`。进游戏检查一段对白、菜单和技能说明。进度文件和校对报告不能直接加载到 MTool。
 
 ## 命令行批处理
 
-命令行适合多份 JSON、CSV 或长时间任务。**它会写回任务文件。** 为每个游戏新建工作目录，放入 [main.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.5.0/main.exe)、`ManualTransFile.json` 的副本，并把以下内容另存为 UTF-8 的 `config.json`。两个 Windows EXE 均未签名，校验文件见 [v0.5.0 发布页](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/tag/v0.5.0)。
+命令行适合多份 JSON、CSV 或长时间任务。**它会写回任务文件。** 为每个游戏新建工作目录，放入 [main.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.0/main.exe)、`ManualTransFile.json` 的副本，并把以下内容另存为 UTF-8 的 `config.json`。两个 Windows EXE 均未签名，校验文件见 [v0.6.0 发布页](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/tag/v0.6.0)。
 
 ```json
 {
   "task_list": ["ManualTransFile.json"],
   "endpoint": ["http://127.0.0.1:8080/v1/chat/completions"],
+  "api_protocol": "chat_completions",
   "model": "galtransl",
   "model_type": "galtransl",
   "model_version": "4",
   "max_workers": 1,
   "batch_size": 1,
+  "context_size": 3,
+  "context_mode": "smart",
+  "context_chars": 1024,
   "save_frequency": 100
 }
 ```
@@ -54,6 +67,7 @@ Windows 64 位用户下载 [RPGMaker-Workbench-v0.5.0-win-x64.exe](https://githu
 ```
 
 - 程序从**当前工作目录**读取 `config.json`。多个文件可写进 `task_list`，路径相对该目录。命令行不会读取工作台的页面设置。
+- 示例启用智能剧情，最多带入 3 句、原译合计 1024 字符。要关闭历史，把 `context_size` 改为 0。若上游使用 Responses，请把 `api_protocol` 改为 `responses` 并一起更换 `endpoint`。
 - 示例每更新 100 条保存一次，收尾时也会保存。首次写回前生成 `ManualTransFile.json.mtool.bak`，已有备份不会覆盖。翻译期间不要用其他程序改写同一文件。
 - 结束后把已更新的 `ManualTransFile.json` 载回 MTool。若有未完成项，处理报错后在同一目录重新运行。保留可能生成的 `.mtool-progress.json` 进度文件，它用于识别译文与原文相同的已处理条目。
 - 从旧版升级时补填服务实际使用的 `model`，核对模板和地址。旧的 `last_processed` 不再决定从哪里继续。更多设置见 [MTool 命令行说明](https://github.com/fkiliver/RPGMaker_LLM_Translator#mtool-命令行)。
