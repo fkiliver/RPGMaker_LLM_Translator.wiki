@@ -11,9 +11,9 @@
 
 ## 2. 打开工作台并试译
 
-Windows 64 位用户下载 [RPGMaker-Workbench-v0.6.0-win-x64.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.0/RPGMaker-Workbench-v0.6.0-win-x64.exe)，双击即可启动，无需安装 Python。保留启动窗口，浏览器没有自动打开时访问 `http://127.0.0.1:1510/`。其他系统可按 [README](https://github.com/fkiliver/RPGMaker_LLM_Translator#手动启动) 从源码运行。
+Windows 64 位用户下载 [RPGMaker-Workbench-v0.6.1-win-x64.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.1/RPGMaker-Workbench-v0.6.1-win-x64.exe)，双击即可启动，无需安装 Python。保留启动窗口，浏览器没有自动打开时访问 `http://127.0.0.1:1510/`。其他系统可按 [README](https://github.com/fkiliver/RPGMaker_LLM_Translator#手动启动) 从源码运行。
 
-![翻译工作台的 MTool 翻译页](https://raw.githubusercontent.com/fkiliver/RPGMaker_LLM_Translator/v0.6.0/docs/workbench.png)
+![翻译工作台的 MTool 翻译页](https://raw.githubusercontent.com/fkiliver/RPGMaker_LLM_Translator/v0.6.1/docs/workbench.png)
 
 还没准备好模型时，可以点 **打开示例**，试用搜索、编辑和导出。实际翻译需要另行启动兼容 Chat Completions 或 Responses 的[模型服务](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki#模型连接与预设)。
 
@@ -39,9 +39,18 @@ Windows 64 位用户下载 [RPGMaker-Workbench-v0.6.0-win-x64.exe](https://githu
 
 **回到游戏。** 核对完待译项和警告后点 **导出 JSON**，回到 MTool 的 **翻译** 页，点 **加载翻译文件**，选择 `ManualTransFile.translated.json`。进游戏检查一段对白、菜单和技能说明。进度文件和校对报告不能直接加载到 MTool。
 
+## 升级后重试待译项
+
+从 v0.6.0 升级时，先备份进度、词表和任务文件，停止旧程序，再启动 v0.6.1。无需重新提取游戏文本。
+
+1. 若旧词表里专门写了 `\N<駅長>`、`\V[3]` 等原样保留规则，可在词表副本里移除这些临时条目，保留正常的人名、地名和术语。**完整词表** 模式会随请求发送全部普通词条。一般建议使用 **按原文匹配**。
+2. **工作台**　导入上次的 `*.progress.json` 或未完成的 MTool JSON，重新应用模型设置和词表。筛选 **待译**，先对一条译文为空的记录点 **重译 → 请求重译**，按[示例](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/剧情翻译与校对#保护姓名框和变量)核对后点 **采用译文**。再点 **开始翻译** 处理其余待译项。
+3. **命令行**　用新版 `main.exe` 在原工作目录重新运行任务。保留 `config.json` 和进度文件。若旧配置用了完整词表发送临时规则，可改用 `"dict_mode": "Partial"`。
+4. 若旧译文已将姓名框内的日文改掉，批量续译会保留该条非空译文。请在 **需复核** 中手动校对或单句重译，再导出。
+
 ## 命令行批处理
 
-命令行适合多份 JSON、CSV 或长时间任务。**它会写回任务文件。** 为每个游戏新建工作目录，放入 [main.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.0/main.exe)、`ManualTransFile.json` 的副本，并把以下内容另存为 UTF-8 的 `config.json`。两个 Windows EXE 均未签名，校验文件见 [v0.6.0 发布页](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/tag/v0.6.0)。
+命令行适合多份 JSON、CSV 或长时间任务。**它会写回任务文件。** 为每个游戏新建工作目录，放入 [main.exe](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.1/main.exe)、`ManualTransFile.json` 的副本，并把以下内容另存为 UTF-8 的 `config.json`。两个 Windows EXE 均未签名，校验文件见 [v0.6.1 发布页](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/tag/v0.6.1)。
 
 ```json
 {

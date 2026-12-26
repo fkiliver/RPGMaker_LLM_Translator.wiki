@@ -1,8 +1,10 @@
 ## 翻译 RPG Maker 游戏
 
-**[下载 v0.6.0 工作台 · Windows x64](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.0/RPGMaker-Workbench-v0.6.0-win-x64.exe)** · [版本说明](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/tag/v0.6.0) · [校验文件](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.0/SHA256SUMS.txt) · [常见问题](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/常见问题)
+**[下载 v0.6.1 工作台 · Windows x64](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.1/RPGMaker-Workbench-v0.6.1-win-x64.exe)** · [版本说明](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/tag/v0.6.1) · [校验文件](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.1/SHA256SUMS.txt) · [常见问题](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/常见问题)
 
-先确认游戏使用的引擎。DLsite 上的 RPG Maker 游戏可以用 MTool 或 Translator++ 提取日文和加载译文。Unity 游戏可参阅 [SakuraTranslator](https://github.com/fkiliver/SakuraTranslator/wiki)。请备份游戏目录和存档，先在副本中试几段对白、选项和技能说明。
+**v0.6.1 修复了带日文参数的控制符。** 工作台与 MTool 命令行会自动保护 `\N<駅長>\V[3]` 这类组合。若旧版因控制符不匹配而留下空白译文，可[升级后重试待译项](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/MTool部署流程#升级后重试待译项)。已有译文会保留。
+
+先确认游戏使用的引擎。DLsite 上的 RPG Maker 游戏可以用 MTool 或 Translator++ 提取日文和加载译文。Unity 游戏可参阅 [SakuraTranslator v0.5.1](https://github.com/fkiliver/SakuraTranslator/releases/tag/v0.5.1) 和 [Unity 部署指南](https://github.com/fkiliver/SakuraTranslator/wiki)。请备份游戏目录和存档，先在副本中试几段对白、选项和技能说明。
 
 **想先看效果？** 双击工作台，点 **打开示例**，改一条译文，再点 **导出 JSON**。这些操作无需 Python 和模型。让模型生成译文时，请另外准备可用的模型服务。
 
@@ -12,7 +14,7 @@
 | 游戏更新后沿用旧译、固定角色名、挑选上文 | [剧情翻译与校对，含可下载示例](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/剧情翻译与校对) |
 | 一次处理多份 JSON 或 CSV，定期写回 | [命令行批处理](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/MTool部署流程#命令行批处理) |
 | 在 Translator++ 中按路径排除脚本、翻译并回注 | [本地服务与 ChatGPT 插件](https://github.com/fkiliver/RPGMaker_LLM_Translator/wiki/Translator--部署流程) |
-| macOS、Linux 或需要直接加载 GGUF | [下载源码包](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.0/RPGMaker_LLM_Translator-v0.6.0.zip) · [源码启动](https://github.com/fkiliver/RPGMaker_LLM_Translator#手动启动) · [独立运行 Translator++ 后端](https://github.com/fkiliver/RPGMaker_LLM_Translator/blob/v0.6.0/Translator%2B%2B/README.md) |
+| macOS、Linux 或需要直接加载 GGUF | [下载源码包](https://github.com/fkiliver/RPGMaker_LLM_Translator/releases/download/v0.6.1/RPGMaker_LLM_Translator-v0.6.1.zip) · [源码启动](https://github.com/fkiliver/RPGMaker_LLM_Translator#手动启动) · [独立运行 Translator++ 后端](https://github.com/fkiliver/RPGMaker_LLM_Translator/blob/v0.6.1/Translator%2B%2B/README.md) |
 
 ## 三个地址分别填在哪里
 
